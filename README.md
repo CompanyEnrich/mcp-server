@@ -629,6 +629,46 @@ or manual publishing for a release.
 See npm's [scoped package publishing guide](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/)
 for account and authentication requirements.
 
+## Publishing to the MCP Registry
+
+The server is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io)
+as `com.companyenrich/mcp`. [`server.json`](server.json) describes the listing:
+the hosted endpoint and the npm package.
+
+The registry checks two things before it accepts a version:
+
+- The `mcpName` field in `package.json` matches `name` in `server.json`, and
+  the package version named in `server.json` is already on npm.
+- The publisher holds the private key for the Ed25519 public key in the
+  `v=MCPv1` TXT record on `companyenrich.com`. That record proves ownership of
+  the `com.companyenrich` namespace.
+
+When you bump the version in `package.json`, set the same version in
+`server.json`, in both `version` and `packages[0].version`, in the same commit.
+Published versions cannot be changed, so each registry release needs a new
+version.
+
+After the npm release is live, publish the listing with the
+[`mcp-publisher`](https://modelcontextprotocol.io/registry/quickstart) CLI
+(`brew install mcp-publisher`). `key.pem` is the private key file. Keep it out
+of the repository.
+
+```bash
+mcp-publisher validate
+MCP_PRIVATE_KEY="$(openssl pkey -in key.pem -noout -text | grep -A3 "priv:" | tail -n +2 | tr -d ' :\n')"
+mcp-publisher login dns --domain companyenrich.com --private-key "$MCP_PRIVATE_KEY"
+mcp-publisher publish
+```
+
+On macOS, use OpenSSL 3 (`brew install openssl@3`). The system LibreSSL cannot
+read Ed25519 keys.
+
+Check the result:
+
+```bash
+curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=com.companyenrich/mcp"
+```
+
 ## Deploying
 
 The hosted server runs on Cloudflare Workers. Its OAuth flow is tied to

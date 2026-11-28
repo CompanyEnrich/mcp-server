@@ -1,7 +1,7 @@
 {
   "identifier": "companyenrich",
   "name": "CompanyEnrich",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Live B2B company and people data for AI agents. Enrich a company by domain, name, or social profile, search companies and people, find similar companies, and look up a person from an email address.",
   "author": "CompanyEnrich",
   "authorUrl": "https://github.com/CompanyEnrich",
