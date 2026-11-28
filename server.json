@@ -1,0 +1,46 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.companyenrich/mcp",
+  "title": "CompanyEnrich",
+  "description": "B2B company and people data: enrich, search, find similar companies, and get work emails.",
+  "version": "3.0.1",
+  "websiteUrl": "https://companyenrich.com",
+  "repository": {
+    "url": "https://github.com/CompanyEnrich/mcp-server",
+    "source": "github",
+    "id": "1447064226"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/CompanyEnrich/mcp-server/main/assets/logo-400.png",
+      "mimeType": "image/png",
+      "sizes": ["400x400"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.companyenrich.com/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@companyenrich/mcp",
+      "version": "3.0.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "COMPANYENRICH_API_KEY",
+          "description": "Your CompanyEnrich API key. Create one at https://app.companyenrich.com/access-keys.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
