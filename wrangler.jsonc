@@ -6,9 +6,13 @@
     "main": "src/index.ts",
     "compatibility_date": "2025-03-10",
     "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+    "rules": [
+        { "type": "Text", "globs": ["**/SKILL.md"], "fallthrough": true },
+    ],
     "env": {
         "dev": {
             "vars": {
+                "MCP_RESOURCE": "http://localhost:8787/mcp",
                 "API_ENDPOINT": "http://localhost:3000",
             },
             // Read from .dev.vars, see .dev.vars.example.
@@ -24,6 +28,7 @@
         },
         "production": {
             "vars": {
+                "MCP_RESOURCE": "https://mcp.companyenrich.com/mcp",
                 "OAUTH_CLERK": "https://clerk.companyenrich.com",
                 "API_ENDPOINT": "https://api.companyenrich.com",
             },

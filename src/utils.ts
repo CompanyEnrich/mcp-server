@@ -44,6 +44,7 @@ export async function apiRequest(
 	path: string,
 	options: ApiRequestOptions = {},
 ): Promise<ToolResult> {
+	let creditInfo: CreditInfo | undefined;
 	try {
 		const response = await fetch(buildUrl(baseUrl, path, options.query), {
 			method: options.method ?? "GET",
@@ -52,26 +53,28 @@ export async function apiRequest(
 				options.body === undefined ? undefined : JSON.stringify(options.body),
 		});
 
-		const errorResponse = await handleHttpError(
-			response,
-			options.notFoundMessage,
-		);
-		if (errorResponse) {
-			return errorResponse;
+		// A property lookup can cost a credit even when it returns 404.
+		creditInfo = parseCreditHeaders(response.headers);
+		if (!response.ok) {
+			const message = await httpErrorMessage(response, options.notFoundMessage);
+			return toolError(message, creditInfo);
 		}
 
 		const data = await readJson(response);
-		const result = attachCreditInfo(data, parseCreditHeaders(response.headers));
-
-		return jsonToolResult(result);
+		return jsonToolResult(attachCreditInfo(data, creditInfo));
 	} catch (error) {
 		return toolError(
 			`Error calling CompanyEnrich API: ${error instanceof Error ? error.message : "Unknown error"}`,
+			creditInfo,
 		);
 	}
 }
 
-export function toolError(message: string): ToolResult {
+export function toolError(message: string, creditInfo?: CreditInfo): ToolResult {
+	if (creditInfo) {
+		return { ...jsonToolResult({ error: message, creditInfo }), isError: true };
+	}
+
 	return {
 		content: [
 			{
@@ -133,25 +136,19 @@ function buildHeaders(accessToken: string | undefined, hasBody: boolean) {
 	return headers;
 }
 
-async function handleHttpError(
+async function httpErrorMessage(
 	response: Response,
 	notFoundMessage?: string,
-): Promise<ToolResult | null> {
-	if (response.ok) {
-		return null;
-	}
-
+): Promise<string> {
 	if (response.status === 404 && notFoundMessage) {
-		return toolError(notFoundMessage);
+		return notFoundMessage;
 	}
 
 	const bodyMessage = await readErrorMessage(response);
 	const statusMessage = getStatusMessage(response.status);
-	const message = bodyMessage
+	return bodyMessage
 		? `${statusMessage} (${bodyMessage})`
 		: statusMessage;
-
-	return toolError(message);
 }
 
 function getStatusMessage(status: number) {

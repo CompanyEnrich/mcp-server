@@ -424,11 +424,22 @@ const DateRangeSchema = z.strictObject({
 	before: z.iso.datetime({ offset: true }).optional(),
 });
 
+function validateWorkforceBounds(
+	{ min, max }: { min?: number; max?: number },
+	ctx: z.RefinementCtx,
+) {
+	if (min === undefined && max === undefined) {
+		ctx.addIssue({ code: "custom", message: "Provide at least one of min or max." });
+	} else if (min !== undefined && max !== undefined && min > max) {
+		ctx.addIssue({ code: "custom", message: "min must be less than or equal to max." });
+	}
+}
+
 const WorkforceGrowthFilterSchema = z.strictObject({
-	period: WorkforceGrowthPeriodEnum.optional().describe(
+	period: WorkforceGrowthPeriodEnum.describe(
 		"Period to measure growth over: m6, y1 or y2.",
 	),
-	department: WorkforceDepartmentEnum.optional().describe(
+	department: WorkforceDepartmentEnum.describe(
 		"Department to measure. Use overall for the whole company.",
 	),
 	min: z
@@ -436,7 +447,7 @@ const WorkforceGrowthFilterSchema = z.strictObject({
 		.optional()
 		.describe("Minimum growth ratio, inclusive. 0.15 is 15% growth; negative values are declines."),
 	max: z.number().optional().describe("Maximum growth ratio, inclusive."),
-});
+}).superRefine(validateWorkforceBounds);
 
 const WorkforceSizeFilterSchema = z.strictObject({
 	department: WorkforceDepartmentEnum.optional().describe(
@@ -444,7 +455,7 @@ const WorkforceSizeFilterSchema = z.strictObject({
 	),
 	min: z.number().int().min(0).optional().describe("Minimum headcount, inclusive."),
 	max: z.number().int().min(0).optional().describe("Maximum headcount, inclusive."),
-});
+}).superRefine(validateWorkforceBounds);
 
 export const CompanySearchFilterSchema = z.strictObject({
 	query: valueFilter(searchText)
@@ -467,13 +478,13 @@ export const CompanySearchFilterSchema = z.strictObject({
 		.describe("Employee count ranges as reported by external sources."),
 	revenue: valueFilter(CompanyRevenueEnum).optional().describe("Revenue ranges in USD."),
 	workforceGrowth: WorkforceGrowthFilterSchema.optional().describe(
-		"Workforce growth over a period.",
+		"Workforce growth over a period. Provide min, max or both.",
 	),
 	workforceSize: z
 		.array(WorkforceSizeFilterSchema)
 		.min(1)
 		.optional()
-		.describe("Headcount ranges, one entry per department."),
+		.describe("Headcount ranges, one entry per department. Provide min, max or both for each entry."),
 	naicsCodes: multiValueFilter(naicsCode)
 		.optional()
 		.describe("NAICS codes as strings of 2 to 6 digits, for example \"5112\"."),
@@ -588,6 +599,8 @@ export const PersonSearchFilterSchema = z.strictObject({
 		.optional()
 		.describe("Current departments. A root department includes its sub-departments."),
 	country: valueFilter(countryCode).optional().describe("2-letter country codes of the person."),
+	state: valueFilter(integerId).optional().describe("State IDs of the person, from location.state.id."),
+	city: valueFilter(integerId).optional().describe("City IDs of the person, from location.city.id."),
 	position: valueFilter(z.string().min(1))
 		.optional()
 		.describe("Phrases matched against current job titles."),

@@ -105,6 +105,26 @@ with an `initialize` handshake. The deprecated HTTP+SSE transport is not served.
 On the hosted server, OAuth clients can register through Client ID Metadata
 Documents or, as a fallback, Dynamic Client Registration at `/register`.
 
+## Skills
+
+Both transports serve five workflows through the
+[Skills over MCP extension](https://modelcontextprotocol.io/extensions/skills/overview).
+
+| Skill | Example request |
+| --- | --- |
+| [lead-research](skills/lead-research/SKILL.md) | "Brief me on dana@example.com, the company behind the address and its workforce trends. Spend up to 8 credits." |
+| [find-prospects](skills/find-prospects/SKILL.md) | "Count sales directors in Germany at US SaaS companies. Show me five for up to 10 credits." |
+| [find-similar-companies](skills/find-similar-companies/SKILL.md) | "Find five US companies similar to stripe.com. Explain why each fits and stay within 25 credits." |
+| [company-research](skills/company-research/SKILL.md) | "Prepare a meeting brief on stripe.com covering funding, technologies and headcount." |
+| [growth-signals](skills/growth-signals/SKILL.md) | "Find companies whose engineering team grew at least 20% in six months and now has at least 30 people." |
+
+Clients that support the extension can discover these workflows with
+`skills/list`, inspect one with `skills/get` and read its instructions with
+`resources/read`. Each skill has a URI such as `skill://lead-research/SKILL.md`.
+Reading the instructions is free. Clients decide when to load them, and calls
+to the tools below use the existing connection and normal credit prices.
+All tools also work in clients without skill support.
+
 ## Tools
 
 All tools call [version 2 of the CompanyEnrich API](https://api.companyenrich.com/openapi/v2.json).
@@ -369,10 +389,10 @@ These are the keys of `filter` in `search_companies` and of `company.filter` in
 - `fundingAmount` (range object): `{ min?: number, max?: number }`.
 - `fundingYear` (range object): `{ min?: number, max?: number }`, the latest
   funding year.
-- `workforceGrowth` (object): `period`, `department`, `min`, and `max`. `min`
-  and `max` are ratios, so `0.15` is 15% growth.
-- `workforceSize` (object array): Each item has `department`, `min`, and `max`
-  headcount.
+- `workforceGrowth` requires `period`, `department` and at least one of
+  `min` or `max`. Bounds are ratios, so `0.15` is 15% growth.
+- `workforceSize` takes an array of headcount ranges. Each item needs at least
+  one of `min` or `max`. The default department is `overall`.
 - `require` (object): `{ all: [...] }`, the data a company must have, such as
   `linkedin`, `twitter`, `facebook`, `instagram`, `angellist`, `crunchbase`,
   `youtube`, `country`, `city`, `state`, `revenue`, `foundedYear`, or
@@ -399,8 +419,8 @@ Company enum values:
 
 ### People filters
 
-These are the keys of `filter` in `search_people`. The top-level filters match
-a person's current roles. Unless noted, each one is a
+These are the keys of `filter` in `search_people` and `count_people`. Top-level
+job filters match a person's current roles. Unless noted, each one is a
 [value filter](#value-filters).
 
 - `query`: Text matched against person names.
@@ -411,6 +431,10 @@ a person's current roles. Unless noted, each one is a
 - `department`: Current departments. A root department includes its
   sub-departments.
 - `country`: 2-letter country codes of the person.
+- `state` and `city` take integer IDs from the person's `location.state.id` and
+  `location.city.id`. An `in` rule requires a resolved location. A `notIn` rule
+  alone keeps people with unknown locations. Use `company.filter` for the
+  employer's location.
 - `position`: Phrases matched against current job titles.
 - `currentCompanyStartDate` (date range): `{ after?, before? }`, when the
   person joined their current company.
@@ -472,7 +496,11 @@ In short:
 - `count_companies`, `count_people`, and `get_current_user` are free.
 
 The MCP response includes any `x-credit-balance`, `x-credit-cost`, and
-`x-credit-remaining` headers returned by the API under `creditInfo`.
+`x-credit-remaining` headers returned by the API under `creditInfo`. This
+includes errors. For example, if company properties cannot be resolved to
+a domain, the tool returns `isError: true` and reports the 1-credit charge
+in `creditInfo.cost`. Errors with credit headers include `error` and
+`creditInfo` in both the text and structured result.
 
 ## Upgrading from 2.x
 
@@ -521,11 +549,13 @@ public issue.
 
 ## Development
 
-You need Node.js 20 or newer and [pnpm](https://pnpm.io).
+Use Node.js 24, as in CI, and [pnpm](https://pnpm.io) for development.
+The published stdio server supports Node.js 20 and newer.
 
 ```bash
 pnpm install
 pnpm type-check
+pnpm test        # builds the CLI and tests it against a local mock API
 pnpm build       # bundles the stdio server into dist/stdio.js
 ```
 
@@ -546,6 +576,7 @@ pnpm dev
 | Path                   | Purpose                                                  |
 | ---------------------- | -------------------------------------------------------- |
 | `src/mcp.ts`           | Tool definitions, shared by both transports              |
+| `skills/*/SKILL.md`    | Workflow instructions bundled into both transports      |
 | `src/schema.ts`        | Tool input schemas                                       |
 | `src/utils.ts`         | CompanyEnrich API client and response handling           |
 | `src/stdio.ts`         | stdio entry point (Node.js)                              |
@@ -553,7 +584,10 @@ pnpm dev
 | `src/index.ts`         | Worker entry point, puts the OAuth provider before `/mcp` |
 | `src/clerk-handler.ts` | OAuth sign-in through Clerk                              |
 
-Run `pnpm cf-typegen` after changing `wrangler.jsonc`.
+Run `pnpm cf-typegen` after changing `wrangler.jsonc`. Keep `MCP_RESOURCE`
+set to the full public MCP endpoint for each environment, including `/mcp`.
+This URL is the OAuth audience. Changing it can require existing clients
+to sign in again.
 
 ## Publishing to npm
 

@@ -3,7 +3,7 @@
   "name": "com.companyenrich/mcp",
   "title": "CompanyEnrich",
   "description": "B2B company and people data: enrich, search, find similar companies, and get work emails.",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "websiteUrl": "https://companyenrich.com",
   "repository": {
     "url": "https://github.com/CompanyEnrich/mcp-server",
@@ -27,7 +27,7 @@
     {
       "registryType": "npm",
       "identifier": "@companyenrich/mcp",
-      "version": "3.0.1",
+      "version": "3.1.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

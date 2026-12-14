@@ -7,3 +7,6 @@ allowBuilds:
   sharp: false
   utf-8-validate: false
   workerd: true
+minimumReleaseAgeExclude:
+  - agents@0.36.1
+  - hono@4.13.27

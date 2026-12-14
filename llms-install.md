@@ -3,11 +3,13 @@
 This file is for AI agents that set up MCP servers on a user's behalf, such as
 Cline. People can follow the [README](README.md) instead.
 
-## What you need from the user
+## Choose a connection
 
-- A CompanyEnrich API key. The user creates one at
-  <https://app.companyenrich.com/access-keys>. Ask for it. Never make one up.
-- Node.js 20 or newer for the local server. Check with `node -v`.
+- Hosted OAuth only requires the user to sign in through their client.
+- For local stdio or hosted bearer authentication, have the user configure
+  a key from <https://app.companyenrich.com/access-keys> in the client's
+  secret settings. Keep the key out of chat.
+- For local stdio, check for Node.js 20 or newer with `node -v`.
 
 ## Option 1: local server (stdio)
 

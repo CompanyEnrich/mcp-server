@@ -1,6 +1,12 @@
 import { McpServer, type ToolAnnotations } from "@modelcontextprotocol/server";
+import { memorySkillFiles, SkillsExtension } from "@modelcontextprotocol/server/ext/skills";
 import { z } from "zod";
 import { version } from "../package.json";
+import companyResearch from "../skills/company-research/SKILL.md";
+import findProspects from "../skills/find-prospects/SKILL.md";
+import findSimilarCompanies from "../skills/find-similar-companies/SKILL.md";
+import growthSignals from "../skills/growth-signals/SKILL.md";
+import leadResearch from "../skills/lead-research/SKILL.md";
 import {
     CompanyExpandEnum,
     CompanyQuerySchema,
@@ -86,12 +92,22 @@ const serverInfo = {
     version,
 };
 
-// The tool set is static, so clients speaking MCP 2026-07-28 may cache the
-// tools/list result for an hour before asking again.
-const toolsListCacheHint = {
+const catalogCacheHint = {
     ttlMs: 60 * 60 * 1000,
     cacheScope: "private",
 } as const;
+
+// Build the file manifest once for all the request-scoped servers in a Worker.
+const skills = await SkillsExtension.load(
+    memorySkillFiles({
+        "company-research/SKILL.md": companyResearch,
+        "find-prospects/SKILL.md": findProspects,
+        "find-similar-companies/SKILL.md": findSimilarCompanies,
+        "growth-signals/SKILL.md": growthSignals,
+        "lead-research/SKILL.md": leadResearch,
+    }),
+    { strict: true, cacheHint: catalogCacheHint },
+);
 
 function withToolAnnotations<TConfig extends { title: string }>(
     config: TConfig,
@@ -133,8 +149,9 @@ export function createCompanyEnrichMcpServer({
     getAccessToken,
 }: CompanyEnrichServerOptions) {
     const server = new McpServer(serverInfo, {
-        cacheHints: { "tools/list": toolsListCacheHint },
+        cacheHints: { "tools/list": catalogCacheHint },
     });
+    skills.attach(server);
     const request = (path: string, options: ApiRequestOptions = {}) =>
         apiRequest(apiEndpoint, getAccessToken(), `${API_PREFIX}${path}`, options);
 
@@ -367,7 +384,6 @@ export function createCompanyEnrichMcpServer({
         async ({ id, domain }) =>
             request(`/people/${encodeURIComponent(String(id))}/email`, {
                 query: { domain },
-                notFoundMessage: `Person with ID "${id}" was not found. No credits were charged.`,
             }),
     );
 

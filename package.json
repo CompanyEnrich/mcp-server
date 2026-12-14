@@ -1,6 +1,6 @@
 {
   "name": "@companyenrich/mcp",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "MCP server for the CompanyEnrich API: company and people enrichment, search, and lookup.",
   "mcpName": "com.companyenrich/mcp",
   "keywords": [
@@ -33,25 +33,26 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "esbuild src/stdio.ts --bundle --platform=node --target=node20 --format=esm --packages=external --outfile=dist/stdio.js",
+    "build": "esbuild src/stdio.ts --bundle --platform=node --target=node20 --format=esm --packages=external --loader:.md=text --outfile=dist/stdio.js",
     "prepack": "npm run build",
     "prepublishOnly": "npm run type-check",
     "deploy": "wrangler deploy -e production",
     "dev": "wrangler dev -e dev",
     "cf-typegen": "wrangler types --strict-vars=false",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "npm run build && node --test"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.0.0",
-    "zod": "^4.6.5"
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-oauth-provider": "^0.10.4",
-    "@types/node": "^26.6.3",
-    "agents": "^0.24.0",
+    "@cloudflare/workers-oauth-provider": "^1.4.2",
+    "@types/node": "^26.6.12",
+    "agents": "^0.36.1",
     "esbuild": "^0.28.2",
-    "hono": "^4.13.9",
+    "hono": "^4.13.27",
     "typescript": "7.0.2",
-    "wrangler": "^4.141.0"
+    "wrangler": "^4.173.1"
   }
 }

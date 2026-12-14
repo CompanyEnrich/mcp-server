@@ -1,7 +1,7 @@
 {
   "identifier": "companyenrich",
   "name": "CompanyEnrich",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "Live B2B company and people data for AI agents. Enrich a company by domain, name, or social profile, search companies and people, find similar companies, and look up a person from an email address.",
   "author": "CompanyEnrich",
   "authorUrl": "https://github.com/CompanyEnrich",
@@ -596,20 +596,19 @@
                 "additionalProperties": false
               },
               "workforceGrowth": {
-                "description": "Workforce growth over a period.",
+                "description": "Workforce growth over a period. Provide min, max or both.",
                 "type": "object",
                 "properties": {
                   "period": {
-                    "description": "Period to measure growth over: m6, y1 or y2.",
                     "type": "string",
                     "enum": [
                       "m6",
                       "y1",
                       "y2"
-                    ]
+                    ],
+                    "description": "Period to measure growth over: m6, y1 or y2."
                   },
                   "department": {
-                    "description": "Department to measure. Use overall for the whole company.",
                     "type": "string",
                     "enum": [
                       "overall",
@@ -627,7 +626,8 @@
                       "operations",
                       "sales",
                       "consulting"
-                    ]
+                    ],
+                    "description": "Department to measure. Use overall for the whole company."
                   },
                   "min": {
                     "description": "Minimum growth ratio, inclusive. 0.15 is 15% growth; negative values are declines.",
@@ -638,10 +638,14 @@
                     "type": "number"
                   }
                 },
+                "required": [
+                  "period",
+                  "department"
+                ],
                 "additionalProperties": false
               },
               "workforceSize": {
-                "description": "Headcount ranges, one entry per department.",
+                "description": "Headcount ranges, one entry per department. Provide min, max or both for each entry.",
                 "minItems": 1,
                 "type": "array",
                 "items": {
@@ -1551,6 +1555,56 @@
                 },
                 "additionalProperties": false
               },
+              "state": {
+                "description": "State IDs of the person, from location.state.id.",
+                "type": "object",
+                "properties": {
+                  "in": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "notIn": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "city": {
+                "description": "City IDs of the person, from location.city.id.",
+                "type": "object",
+                "properties": {
+                  "in": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "notIn": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
               "position": {
                 "description": "Phrases matched against current job titles.",
                 "type": "object",
@@ -2265,20 +2319,19 @@
                     "additionalProperties": false
                   },
                   "workforceGrowth": {
-                    "description": "Workforce growth over a period.",
+                    "description": "Workforce growth over a period. Provide min, max or both.",
                     "type": "object",
                     "properties": {
                       "period": {
-                        "description": "Period to measure growth over: m6, y1 or y2.",
                         "type": "string",
                         "enum": [
                           "m6",
                           "y1",
                           "y2"
-                        ]
+                        ],
+                        "description": "Period to measure growth over: m6, y1 or y2."
                       },
                       "department": {
-                        "description": "Department to measure. Use overall for the whole company.",
                         "type": "string",
                         "enum": [
                           "overall",
@@ -2296,7 +2349,8 @@
                           "operations",
                           "sales",
                           "consulting"
-                        ]
+                        ],
+                        "description": "Department to measure. Use overall for the whole company."
                       },
                       "min": {
                         "description": "Minimum growth ratio, inclusive. 0.15 is 15% growth; negative values are declines.",
@@ -2307,10 +2361,14 @@
                         "type": "number"
                       }
                     },
+                    "required": [
+                      "period",
+                      "department"
+                    ],
                     "additionalProperties": false
                   },
                   "workforceSize": {
-                    "description": "Headcount ranges, one entry per department.",
+                    "description": "Headcount ranges, one entry per department. Provide min, max or both for each entry.",
                     "minItems": 1,
                     "type": "array",
                     "items": {
